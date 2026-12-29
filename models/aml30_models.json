@@ -1,0 +1,256 @@
+{
+  "title": "30-day mortality after 7+3 induction in acute myeloid leukemia: model coefficients",
+  "use": "Research only. Not for clinical use.",
+  "outcome": "Death from any cause within 30 days of starting 7+3",
+  "formula": "risk = 1 / (1 + exp(-LP)); LP = intercept + sum of coef_linear * x + coef_nonlinear * s(x), where x is the predictor after the transformation (natural logarithm). s(x) is used only when knots are given.",
+  "spline": "Knots a < b < c, on the transformed scale; (u)+ = max(u, 0). s(x) = [(x-a)+^3 - (x-b)+^3 (c-a)/(c-b) + (x-c)+^3 (b-a)/(c-b)] / (c-a)^2",
+  "transformations": {
+    "identity": "x",
+    "log": "ln(x)",
+    "log_plus_1": "ln(x + 1)"
+  },
+  "units": {
+    "age": "years",
+    "hemoglobin": "g/dL",
+    "wbc": "per microliter",
+    "neutrophils": "per microliter, absolute count",
+    "platelets": "10^3 per microliter",
+    "ldh": "U/L"
+  },
+  "usual_range": {
+    "age": [27, 73],
+    "hemoglobin": [5.6, 13],
+    "wbc": [1000, 170000],
+    "neutrophils": [70, 17000],
+    "platelets": [12, 240],
+    "ldh": [160, 2000]
+  },
+  "usual_range_note": "Rounded 5th and 95th percentiles of the study patients. Predictions outside this range are extrapolations.",
+  "rounding": "Coefficients have 3 significant digits and the between-center variance has 2, to protect confidentiality.",
+  "models": {
+    "age_only": {
+      "label": "Age, spline (tested in held-out centers)",
+      "role": "Validation reference",
+      "intercept": -4.15,
+      "predictors": [
+        {
+          "name": "age",
+          "transformation": "identity",
+          "coef_linear": 0.0207,
+          "knots": [33, 58, 71],
+          "coef_nonlinear": 0.0165
+        }
+      ],
+      "between_center_variance": 1
+    },
+    "age_blood_count": {
+      "label": "Age and blood count, splines (prespecified, tested in held-out centers)",
+      "role": "Prespecified model",
+      "intercept": -4.17,
+      "predictors": [
+        {
+          "name": "age",
+          "transformation": "identity",
+          "coef_linear": 0.0231,
+          "knots": [33, 58, 71],
+          "coef_nonlinear": 0.0168
+        },
+        {
+          "name": "hemoglobin",
+          "transformation": "identity",
+          "coef_linear": -0.187,
+          "knots": [6.4, 8.7, 12],
+          "coef_nonlinear": 0.331
+        },
+        {
+          "name": "wbc",
+          "transformation": "log",
+          "coef_linear": 0.257,
+          "knots": [7.2442, 9.2103, 11.695],
+          "coef_nonlinear": -0.151
+        },
+        {
+          "name": "neutrophils",
+          "transformation": "log_plus_1",
+          "coef_linear": -0.0331,
+          "knots": [4.8752, 7.1709, 9.3057],
+          "coef_nonlinear": -0.085
+        },
+        {
+          "name": "platelets",
+          "transformation": "log",
+          "coef_linear": -0.152,
+          "knots": [2.8332, 4.0604, 5.193],
+          "coef_nonlinear": -0.247
+        }
+      ],
+      "between_center_variance": 0.9
+    },
+    "age_linear": {
+      "label": "Age, linear",
+      "role": "Association model",
+      "intercept": -4.7,
+      "predictors": [
+        {
+          "name": "age",
+          "transformation": "identity",
+          "coef_linear": 0.0351
+        }
+      ],
+      "between_center_variance": 0.99
+    },
+    "age_blood_count_linear": {
+      "label": "Age and blood count, linear",
+      "role": "Association model",
+      "intercept": -4.33,
+      "predictors": [
+        {
+          "name": "age",
+          "transformation": "identity",
+          "coef_linear": 0.035
+        },
+        {
+          "name": "hemoglobin",
+          "transformation": "identity",
+          "coef_linear": -0.00124
+        },
+        {
+          "name": "wbc",
+          "transformation": "log",
+          "coef_linear": 0.109
+        },
+        {
+          "name": "neutrophils",
+          "transformation": "log_plus_1",
+          "coef_linear": -0.0672
+        },
+        {
+          "name": "platelets",
+          "transformation": "log",
+          "coef_linear": -0.24
+        }
+      ],
+      "between_center_variance": 1
+    },
+    "age_ldh": {
+      "label": "Age and LDH",
+      "role": "Association model",
+      "intercept": -8.02,
+      "predictors": [
+        {
+          "name": "age",
+          "transformation": "identity",
+          "coef_linear": 0.0413
+        },
+        {
+          "name": "ldh",
+          "transformation": "log",
+          "coef_linear": 0.494
+        }
+      ],
+      "between_center_variance": 0.98
+    },
+    "age_blood_count_ldh": {
+      "label": "Age, blood count, and LDH",
+      "role": "Association model",
+      "intercept": -6.63,
+      "predictors": [
+        {
+          "name": "age",
+          "transformation": "identity",
+          "coef_linear": 0.0412
+        },
+        {
+          "name": "hemoglobin",
+          "transformation": "identity",
+          "coef_linear": -0.00468
+        },
+        {
+          "name": "wbc",
+          "transformation": "log",
+          "coef_linear": -0.017
+        },
+        {
+          "name": "neutrophils",
+          "transformation": "log_plus_1",
+          "coef_linear": -0.0894
+        },
+        {
+          "name": "platelets",
+          "transformation": "log",
+          "coef_linear": -0.263
+        },
+        {
+          "name": "ldh",
+          "transformation": "log",
+          "coef_linear": 0.56
+        }
+      ],
+      "between_center_variance": 1.1
+    },
+    "ridge_logistic": {
+      "label": "Logistic regression, no center",
+      "role": "Machine learning comparison",
+      "intercept": -2.46,
+      "predictors": [
+        {
+          "name": "age",
+          "transformation": "identity",
+          "coef_linear": 0.0168
+        },
+        {
+          "name": "hemoglobin",
+          "transformation": "identity",
+          "coef_linear": -0.0947
+        },
+        {
+          "name": "wbc",
+          "transformation": "log_plus_1",
+          "coef_linear": 0.152
+        },
+        {
+          "name": "neutrophils",
+          "transformation": "log_plus_1",
+          "coef_linear": -0.0693
+        },
+        {
+          "name": "platelets",
+          "transformation": "log_plus_1",
+          "coef_linear": -0.327
+        }
+      ]
+    },
+    "elastic_net": {
+      "label": "Elastic net, no center",
+      "role": "Machine learning comparison",
+      "intercept": -2.03,
+      "predictors": [
+        {
+          "name": "age",
+          "transformation": "identity",
+          "coef_linear": 0.0081
+        },
+        {
+          "name": "hemoglobin",
+          "transformation": "identity",
+          "coef_linear": -0.0597
+        },
+        {
+          "name": "wbc",
+          "transformation": "log_plus_1",
+          "coef_linear": 0.0463
+        },
+        {
+          "name": "neutrophils",
+          "transformation": "log_plus_1",
+          "coef_linear": 0.0
+        },
+        {
+          "name": "platelets",
+          "transformation": "log_plus_1",
+          "coef_linear": -0.254
+        }
+      ]
+    }
+  }
+}
