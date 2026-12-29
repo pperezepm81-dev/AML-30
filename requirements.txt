@@ -1,0 +1,8 @@
+# Python 3.13. Only for the scripts in analysis/. use/predict.py needs none of these.
+numpy
+pandas
+joblib
+scipy==1.18.1
+scikit-learn==1.10.0
+xgboost==3.5.0
+gpboost==1.9.0

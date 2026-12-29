@@ -1,0 +1,10 @@
+# Patient data and results must never be committed.
+*.csv
+!use/example_patients.csv
+*.xlsx
+*.rds
+*.RData
+*.pkl
+*.joblib
+results/
+__pycache__/
