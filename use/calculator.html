@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30-day mortality after 7+3 in AML: research models</title>
+<style>
+  body { font: 16px/1.5 Arial, Helvetica, sans-serif; color: #1c1c1c; background: #fff; max-width: 820px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 8px; } h2 { font-size: 1.05rem; margin: 28px 0 8px; }
+  .notice { border-left: 4px solid #1F6399; padding: 8px 12px; background: #f3f6f9; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 20px; }
+  label { display: block; font-size: .92rem; } input { font: inherit; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #888; border-radius: 3px; }
+  .range { font-size: .8rem; color: #555; } .outside { color: #a02c00; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #ccc; vertical-align: top; }
+  th { border-bottom: 2px solid #333; } td.n, th.n { text-align: right; white-space: nowrap; } .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>30-day mortality after 7+3 in acute myeloid leukemia</h1>
+<p class="notice"><strong>Research only. Not for clinical use.</strong> These models did not reliably predict deaths in centers outside the training data. Do not use them to decide who should receive 7+3. The calculation runs in this page; nothing is sent or stored.</p>
+<h2>Patient at diagnosis</h2>
+<div class="fields" id="fields"></div>
+<h2>Predicted 30-day mortality</h2>
+<div class="wrap"><table><thead><tr><th>Model</th><th class="n">Risk</th><th class="n">Range across centers</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="range">The risk of the mixed-effects models refers to an average center. The range shows where the risk of the same patient would fall in about 95% of centers; it is not a confidence interval. The last two models have no center term. See README.md for their performance.</p>
+<script>
+const DATA = {"usual_range": {"age": [27, 73], "hemoglobin": [5.6, 13], "wbc": [1000, 170000], "neutrophils": [70, 17000], "platelets": [12, 240], "ldh": [160, 2000]}, "models": {"age_only": {"label": "Age, spline (tested in held-out centers)", "role": "Validation reference", "intercept": -4.15, "predictors": [{"name": "age", "transformation": "identity", "coef_linear": 0.0207, "knots": [33, 58, 71], "coef_nonlinear": 0.0165}], "between_center_variance": 1}, "age_blood_count": {"label": "Age and blood count, splines (prespecified, tested in held-out centers)", "role": "Prespecified model", "intercept": -4.17, "predictors": [{"name": "age", "transformation": "identity", "coef_linear": 0.0231, "knots": [33, 58, 71], "coef_nonlinear": 0.0168}, {"name": "hemoglobin", "transformation": "identity", "coef_linear": -0.187, "knots": [6.4, 8.7, 12], "coef_nonlinear": 0.331}, {"name": "wbc", "transformation": "log", "coef_linear": 0.257, "knots": [7.2442, 9.2103, 11.695], "coef_nonlinear": -0.151}, {"name": "neutrophils", "transformation": "log_plus_1", "coef_linear": -0.0331, "knots": [4.8752, 7.1709, 9.3057], "coef_nonlinear": -0.085}, {"name": "platelets", "transformation": "log", "coef_linear": -0.152, "knots": [2.8332, 4.0604, 5.193], "coef_nonlinear": -0.247}], "between_center_variance": 0.9}, "age_linear": {"label": "Age, linear", "role": "Association model", "intercept": -4.7, "predictors": [{"name": "age", "transformation": "identity", "coef_linear": 0.0351}], "between_center_variance": 0.99}, "age_blood_count_linear": {"label": "Age and blood count, linear", "role": "Association model", "intercept": -4.33, "predictors": [{"name": "age", "transformation": "identity", "coef_linear": 0.035}, {"name": "hemoglobin", "transformation": "identity", "coef_linear": -0.00124}, {"name": "wbc", "transformation": "log", "coef_linear": 0.109}, {"name": "neutrophils", "transformation": "log_plus_1", "coef_linear": -0.0672}, {"name": "platelets", "transformation": "log", "coef_linear": -0.24}], "between_center_variance": 1}, "age_ldh": {"label": "Age and LDH", "role": "Association model", "intercept": -8.02, "predictors": [{"name": "age", "transformation": "identity", "coef_linear": 0.0413}, {"name": "ldh", "transformation": "log", "coef_linear": 0.494}], "between_center_variance": 0.98}, "age_blood_count_ldh": {"label": "Age, blood count, and LDH", "role": "Association model", "intercept": -6.63, "predictors": [{"name": "age", "transformation": "identity", "coef_linear": 0.0412}, {"name": "hemoglobin", "transformation": "identity", "coef_linear": -0.00468}, {"name": "wbc", "transformation": "log", "coef_linear": -0.017}, {"name": "neutrophils", "transformation": "log_plus_1", "coef_linear": -0.0894}, {"name": "platelets", "transformation": "log", "coef_linear": -0.263}, {"name": "ldh", "transformation": "log", "coef_linear": 0.56}], "between_center_variance": 1.1}, "ridge_logistic": {"label": "Logistic regression, no center", "role": "Machine learning comparison", "intercept": -2.46, "predictors": [{"name": "age", "transformation": "identity", "coef_linear": 0.0168}, {"name": "hemoglobin", "transformation": "identity", "coef_linear": -0.0947}, {"name": "wbc", "transformation": "log_plus_1", "coef_linear": 0.152}, {"name": "neutrophils", "transformation": "log_plus_1", "coef_linear": -0.0693}, {"name": "platelets", "transformation": "log_plus_1", "coef_linear": -0.327}]}, "elastic_net": {"label": "Elastic net, no center", "role": "Machine learning comparison", "intercept": -2.03, "predictors": [{"name": "age", "transformation": "identity", "coef_linear": 0.0081}, {"name": "hemoglobin", "transformation": "identity", "coef_linear": -0.0597}, {"name": "wbc", "transformation": "log_plus_1", "coef_linear": 0.0463}, {"name": "neutrophils", "transformation": "log_plus_1", "coef_linear": 0.0}, {"name": "platelets", "transformation": "log_plus_1", "coef_linear": -0.254}]}}};
+const FIELDS = { age: ["Age, years", 60], hemoglobin: ["Hemoglobin, g/dL", 8.2], wbc: ["White blood cells, per \u00b5L", 12000],
+  neutrophils: ["Neutrophils, per \u00b5L", 1500], platelets: ["Platelets, \u00d710\u00b3 per \u00b5L", 50], ldh: ["LDH, U/L", 400] };
+const T = { identity: x => x, log: Math.log, log_plus_1: x => Math.log(x + 1) };
+const cube = u => Math.max(u, 0) ** 3, expit = z => 1 / (1 + Math.exp(-z));
+function splineTerm(x, [a, b, c]) {
+  return (cube(x - a) - cube(x - b) * (c - a) / (c - b) + cube(x - c) * (b - a) / (c - b)) / (c - a) ** 2;
+}
+function linearPredictor(model, patient) {
+  let lp = model.intercept;
+  for (const v of model.predictors) {
+    const raw = patient[v.name];
+    if (raw === undefined || raw === "" || !Number.isFinite(Number(raw))) return null;
+    const x = T[v.transformation](Number(raw));
+    if (!Number.isFinite(x)) return null;
+    lp += v.coef_linear * x + (v.knots ? v.coef_nonlinear * splineTerm(x, v.knots) : 0);
+  }
+  return lp;
+}
+if (typeof document !== "undefined") {
+  const fields = document.getElementById("fields"), results = document.getElementById("results");
+  for (const [k, [text, value]] of Object.entries(FIELDS)) {
+    const label = document.createElement("label");
+    label.innerHTML = `${text}<input type="number" step="any" min="0" id="${k}" value="${value}"><span class="range" id="r_${k}"></span>`;
+    fields.append(label);
+  }
+  const pct = p => (100 * p).toFixed(1) + "%";
+  function update() {
+    const patient = {};
+    for (const k in FIELDS) {
+      patient[k] = document.getElementById(k).value;
+      const [lo, hi] = DATA.usual_range[k], r = document.getElementById("r_" + k), x = Number(patient[k]);
+      const outside = patient[k] !== "" && (x < lo || x > hi);
+      r.textContent = `Most patients in the study: ${lo.toLocaleString("en-US")} to ${hi.toLocaleString("en-US")}` + (outside ? ". Outside this range." : "");
+      r.className = outside ? "range outside" : "range";
+    }
+    results.replaceChildren(...Object.values(DATA.models).map(m => {
+      const lp = linearPredictor(m, patient), s = m.between_center_variance === undefined ? null : 1.96 * Math.sqrt(m.between_center_variance);
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${m.label}</td><td class="n">${lp === null ? "missing value" : pct(expit(lp))}</td><td class="n">${lp === null || s === null ? "\u2013" : pct(expit(lp - s)) + " to " + pct(expit(lp + s))}</td>`;
+      return row;
+    }));
+  }
+  fields.addEventListener("input", update);
+  update();
+}
+</script>
+</body>
+</html>
